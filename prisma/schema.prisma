@@ -13,8 +13,8 @@ datasource db {
   // Pooled connection used by the app at runtime.
   url       = env("DATABASE_URL")
   // Direct (non-pooled) connection used by `prisma migrate`.
-  // If your provider gives you only one URL, set both to the same value.
-  directUrl = env("DIRECT_URL")
+  // Neon's Vercel integration sets both of these automatically.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Session {
