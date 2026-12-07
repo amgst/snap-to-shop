@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "react-router build",
-    "vercel-build": "prisma generate && prisma migrate deploy && react-router build",
+    "vercel-build": "prisma generate && node scripts/migrate.mjs && react-router build",
     "postinstall": "prisma generate",
     "dev": "shopify app dev",
     "config:link": "shopify app config link",

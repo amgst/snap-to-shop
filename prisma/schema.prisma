@@ -9,12 +9,10 @@ generator client {
 // enough when changing adapters.
 // See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
 datasource db {
-  provider  = "postgresql"
-  // Pooled connection used by the app at runtime.
-  url       = env("DATABASE_URL")
-  // Direct (non-pooled) connection used by `prisma migrate`.
-  // Neon's Vercel integration sets both of these automatically.
-  directUrl = env("DATABASE_URL_UNPOOLED")
+  provider = "postgresql"
+  // Resolved at runtime by app/db.server.ts and at build time by
+  // scripts/migrate.mjs, which accept any of Neon/Vercel's variable names.
+  url      = env("DATABASE_URL")
 }
 
 model Session {
