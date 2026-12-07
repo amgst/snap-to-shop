@@ -58,9 +58,24 @@ const LISTING_JSON_SCHEMA = {
 } as const;
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
-const client = new Anthropic();
+const client = new Anthropic({ timeout: 100_000, maxRetries: 2 });
 
 export class ListingError extends Error {}
+
+/** Turn API failures into messages a merchant can act on. */
+function friendly(e: unknown): never {
+  if (e instanceof ListingError) throw e;
+  if (e instanceof Anthropic.APIConnectionTimeoutError)
+    throw new ListingError("Writing the listing took too long. Please try again.");
+  if (e instanceof Anthropic.APIError) {
+    if (e.status === 429 || e.status === 529 || (e.status ?? 0) >= 500)
+      throw new ListingError("The AI service is busy right now. Please try again in a minute.");
+    if (e.status === 400)
+      throw new ListingError("This photo couldn't be read. Try a JPEG or PNG under 5 MB.");
+  }
+  if (e instanceof SyntaxError) throw new ListingError("The listing came back incomplete. Please try again.");
+  throw e;
+}
 
 export async function writeListing(opts: {
   imageBase64: string;
@@ -69,6 +84,14 @@ export async function writeListing(opts: {
   price: string;
   currency: string;
 }): Promise<Listing> {
+  try {
+    return await requestListing(opts);
+  } catch (e) {
+    friendly(e);
+  }
+}
+
+async function requestListing(opts: Parameters<typeof writeListing>[0]): Promise<Listing> {
   const prompt = `You are an expert e-commerce copywriter for a Shopify store. The image is a photo of a product the merchant wants to sell. Identify it and write its listing.
 
 Seller notes (trust these over your guesses): ${opts.notes || "none"}

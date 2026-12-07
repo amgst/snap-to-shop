@@ -1,49 +1,33 @@
-import { useState } from "react";
-import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { Form, useActionData, useLoaderData } from "react-router";
+import type { LoaderFunctionArgs } from "react-router";
 
 import { login } from "../../shopify.server";
-import { loginErrorMessage } from "./error.server";
 
+import styles from "../_index/styles.module.css";
+
+// Shopify passes `shop` when the app is opened from the admin or installed: login() then
+// redirects to OAuth. Merchants are never asked to type their store domain.
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const errors = loginErrorMessage(await login(request));
-
-  return { errors };
-};
-
-export const action = async ({ request }: ActionFunctionArgs) => {
-  const errors = loginErrorMessage(await login(request));
-
-  return {
-    errors,
-  };
+  await login(request);
+  return null;
 };
 
 export default function Auth() {
-  const loaderData = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
-  const [shop, setShop] = useState("");
-  const { errors } = actionData || loaderData;
-
   return (
-    <>
-      <script src="https://cdn.shopify.com/shopifycloud/polaris.js" />
-      <s-page>
-        <Form method="post">
-        <s-section heading="Log in">
-          <s-text-field
-            name="shop"
-            label="Shop domain"
-            details="example.myshopify.com"
-            value={shop}
-            onChange={(e) => setShop(e.currentTarget.value)}
-            autocomplete="on"
-            error={errors.shop}
-          ></s-text-field>
-          <s-button type="submit">Log in</s-button>
-        </s-section>
-        </Form>
-      </s-page>
-    </>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <a className={styles.brand} href="/" style={{ color: "inherit", textDecoration: "none" }}>
+          Snap to Shop
+        </a>
+      </header>
+      <main>
+        <section className={styles.hero}>
+          <h1 className={styles.heading}>Open Snap to Shop from Shopify</h1>
+          <p className={styles.lead}>
+            Snap to Shop runs inside your Shopify admin. Go to <strong>Apps</strong> in your admin and choose{" "}
+            <strong>Snap to Shop</strong>. If you haven’t installed it yet, install it from the Shopify App Store.
+          </p>
+        </section>
+      </main>
+    </div>
   );
 }

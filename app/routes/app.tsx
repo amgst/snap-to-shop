@@ -18,7 +18,10 @@ export default function App() {
   return (
     <AppProvider apiKey={apiKey}>
       <s-app-nav>
-        <s-link href="/app">Snap to Shop</s-link>
+        {/* rel="home" marks the app's home page and hides it from the menu
+            (supported by App Bridge, but missing from @shopify/polaris-types 1.0.1). */}
+        <s-link href="/app" {...({ rel: "home" } as object)}>Home</s-link>
+        <s-link href="/app/help">Help</s-link>
       </s-app-nav>
       <Outlet />
     </AppProvider>
