@@ -46,7 +46,7 @@ export default function Privacy() {
               time you open the App and not stored by us.
             </li>
             <li>
-              <strong>Content you submit.</strong> The product photos, notes and prices you enter, and the listing you
+              <strong>Content you submit.</strong> The product photos you upload, and the listing you
               review and edit.
             </li>
           </ul>
@@ -56,14 +56,14 @@ export default function Privacy() {
 
           <h2>How we use information</h2>
           <ul>
-            <li>To write a product listing from your photo and notes.</li>
+            <li>To write a product listing from your photo.</li>
             <li>To create the product, its image and its variants in your Shopify store when you choose to.</li>
             <li>To keep the App secure, fix problems and respond to support requests.</li>
           </ul>
 
           <h2>AI processing and sharing</h2>
           <p>
-            To write a listing, the App sends your photo, notes and price to Anthropic, PBC, which provides the AI model
+            To write a listing, the App sends your photo and your store currency to Anthropic, PBC, which provides the AI model
             (Claude) that writes the listing. Anthropic processes this content to return the listing to us. Under
             Anthropic’s commercial terms, content sent through its API is not used to train its models. Product
             photos you choose to publish are uploaded to Shopify as part of your product.
@@ -76,7 +76,7 @@ export default function Privacy() {
 
           <h2>Retention</h2>
           <p>
-            We do not keep your photos, notes or generated listings after the request is complete; products you
+            We do not keep your photos or generated listings after the request is complete; products you
             create are stored by Shopify in your store. Your store’s session data is deleted when you uninstall the
             App, and any remaining data for your store is erased when Shopify sends us its data-erasure request after
             uninstall.

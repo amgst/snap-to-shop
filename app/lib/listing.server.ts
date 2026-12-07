@@ -32,7 +32,7 @@ const LISTING_JSON_SCHEMA = {
     isProduct: { type: "boolean", description: "false if the photo shows no sellable product" },
     reason: { type: "string", description: "when isProduct is false, why; else empty" },
     title: { type: "string" },
-    vendor: { type: "string", description: "brand only if visible or given by the seller, else empty" },
+    vendor: { type: "string", description: "brand only if clearly visible, else empty" },
     productType: { type: "string" },
     tagline: { type: "string" },
     description: { type: "string" },
@@ -80,8 +80,6 @@ function friendly(e: unknown): never {
 export async function writeListing(opts: {
   imageBase64: string;
   mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
-  notes: string;
-  price: string;
   currency: string;
 }): Promise<Listing> {
   try {
@@ -94,8 +92,7 @@ export async function writeListing(opts: {
 async function requestListing(opts: Parameters<typeof writeListing>[0]): Promise<Listing> {
   const prompt = `You are an expert e-commerce copywriter for a Shopify store. The image is a photo of a product the merchant wants to sell. Identify it and write its listing.
 
-Seller notes (trust these over your guesses): ${opts.notes || "none"}
-${opts.price ? `Seller's price: ${opts.price} ${opts.currency}.` : `Suggest a realistic retail price in ${opts.currency}.`}
+Suggest a realistic retail price in ${opts.currency}.
 
 Rules:
 - Describe only what the photo shows or what is typical for this kind of product. Never invent awards, certifications, reviews, ratings or exact measurements you cannot see; where a typical value is normal for the item, write "approx.".

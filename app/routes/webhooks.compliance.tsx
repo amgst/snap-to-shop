@@ -6,7 +6,7 @@ import db from "../db.server";
  * Mandatory privacy compliance webhooks.
  * authenticate.webhook verifies the HMAC signature and answers 401 if it is invalid.
  *
- * Snap to Shop stores no customer data: photos and notes are sent to the AI provider
+ * Snap to Shop stores no customer data: photos are sent to the AI provider
  * to write a listing and are not kept. The only stored data is the shop's session.
  */
 export const action = async ({ request }: ActionFunctionArgs) => {

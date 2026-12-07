@@ -38,8 +38,6 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<ActionRes
       const listing = await writeListing({
         imageBase64: Buffer.from(await image.arrayBuffer()).toString("base64"),
         mediaType: image.type as (typeof TYPES)[number],
-        notes: String(form.get("notes") || "").slice(0, 800),
-        price: String(form.get("price") || "").trim(),
         currency: String(form.get("currency") || "USD"),
       });
       if (!listing.isProduct)
@@ -124,9 +122,7 @@ export default function SnapToShop() {
   // Results stay on screen until the merchant picks a new photo or starts over.
   const [clearedGen, setClearedGen] = useState<unknown>(null);
   const [clearedMake, setClearedMake] = useState<unknown>(null);
-  const camRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const setupRef = useRef<HTMLFormElement>(null);
   const reviewRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const duplicateRef = useRef<HTMLElementTagNameMap["s-modal"]>(null);
@@ -154,8 +150,8 @@ export default function SnapToShop() {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const generate = (photo: File | null = image) => {
-    if (!photo || !setupRef.current) return;
-    const fd = new FormData(setupRef.current);
+    if (!photo) return;
+    const fd = new FormData();
     fd.set("intent", "generate");
     fd.set("image", photo);
     fd.set("currency", shop.currencyCode);
@@ -178,7 +174,7 @@ export default function SnapToShop() {
     setPreview(URL.createObjectURL(small));
     setClearedGen(gen.data);
     setClearedMake(make.data);
-    // Start writing straight away; notes added afterwards are used by "Rewrite listing".
+    // Start writing straight away.
     generate(small);
   };
 
@@ -259,43 +255,30 @@ export default function SnapToShop() {
             </s-box>
             <s-stack direction="block" gap="base">
               <s-paragraph>
-                Take a photo or upload one. Snap to Shop drafts a complete listing — title, description, highlights,
+                Add a photo of your product. Snap to Shop drafts a complete listing — title, description, highlights,
                 details, options, price and SEO — for you to review before anything is added to your store.
               </s-paragraph>
+              <s-paragraph color="subdued">
+                On a phone you can take a new photo or choose one from your library.
+              </s-paragraph>
               <s-stack direction="inline" gap="base">
-                <s-button variant="primary" icon="camera" disabled={on(generating)} onClick={() => camRef.current?.click()}>
-                  Take photo
+                <s-button
+                  variant={image ? "secondary" : "primary"}
+                  icon="camera"
+                  disabled={on(generating)}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  {image ? "Change photo" : "Add photo"}
                 </s-button>
-                <s-button icon="upload" disabled={on(generating)} onClick={() => fileRef.current?.click()}>
-                  Upload photo
-                </s-button>
+                {image && (
+                  <s-button icon="refresh" disabled={on(generating)} loading={on(generating)} onClick={() => generate()}>
+                    {listing ? "Rewrite listing" : "Write listing"}
+                  </s-button>
+                )}
               </s-stack>
-              <input ref={camRef} type="file" accept="image/*" capture="environment" hidden
+              {/* Without `capture`, phones offer both the camera and the photo library. */}
+              <input ref={fileRef} type="file" accept="image/*" hidden
                 onChange={(e) => { pick(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
-                onChange={(e) => { pick(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
-              <form ref={setupRef} onSubmit={(e) => { e.preventDefault(); generate(); }}>
-                <s-stack direction="block" gap="base">
-                  <s-text-field
-                    name="notes"
-                    label="Product notes (optional)"
-                    details="Facts the photo can’t show, such as brand, materials or sizes."
-                    placeholder="e.g. handmade, 100% cotton, brand Lumo, comes in S–XL"
-                  />
-                  <s-money-field
-                    name="price"
-                    label={`Price (${shop.currencyCode})`}
-                    details="Leave blank to get a suggested price."
-                  />
-                  {image && (
-                    <s-stack direction="inline">
-                      <s-button type="submit" icon="refresh" disabled={on(generating)} loading={on(generating)}>
-                        {listing ? "Rewrite listing" : "Write listing"}
-                      </s-button>
-                    </s-stack>
-                  )}
-                </s-stack>
-              </form>
             </s-stack>
           </s-grid>
         </s-query-container>
@@ -439,8 +422,8 @@ export default function SnapToShop() {
 
       <s-section slot="aside" heading="How it works">
         <s-ordered-list>
-          <s-list-item>Take or upload a product photo.</s-list-item>
-          <s-list-item>AI drafts the listing from the photo and your notes.</s-list-item>
+          <s-list-item>Add a product photo.</s-list-item>
+          <s-list-item>AI drafts the listing and suggests a price.</s-list-item>
           <s-list-item>Review and edit every field.</s-list-item>
           <s-list-item>Create the product as a draft or publish it to your Online Store.</s-list-item>
         </s-ordered-list>

@@ -16,11 +16,11 @@ const FAQ = [
   },
   {
     q: "Can I change what the AI writes?",
-    a: "Yes. Every field is editable before the product is created, and you can add notes and rewrite the listing as many times as you like. Nothing is added to your store until you select Create product.",
+    a: "Yes. Every field is editable before the product is created, and you can rewrite the listing as many times as you like. Nothing is added to your store until you select Create product.",
   },
   {
     q: "How is the price chosen?",
-    a: "If you enter a price, it is used as is. If you leave it blank, a typical retail price for this kind of product is suggested in your store currency. Always check it before publishing.",
+    a: "A typical retail price for this kind of product is suggested in your store currency. Change it in the review step before publishing.",
   },
   {
     q: "Where does the product appear?",
@@ -28,11 +28,11 @@ const FAQ = [
   },
   {
     q: "Is the AI always right?",
-    a: "No. AI can misidentify a product or get a detail wrong, so review the title, details and price before you publish. Facts it can’t see, like exact sizes or materials, are best added in the notes.",
+    a: "No. AI can misidentify a product or get a detail wrong, so review the title, details and price before you publish. Facts it can’t see, like exact sizes or materials, are best added when you review the listing.",
   },
   {
     q: "What happens to my photos?",
-    a: "Your photo and notes are sent to our AI provider, Anthropic, to write the listing and are not kept by Snap to Shop. The photo is uploaded to Shopify only when you create the product.",
+    a: "Your photo is sent to our AI provider, Anthropic, to write the listing and is not kept by Snap to Shop. The photo is uploaded to Shopify only when you create the product.",
   },
 ];
 
