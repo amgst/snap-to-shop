@@ -127,6 +127,9 @@ export default function SnapToShop() {
   const camRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const setupRef = useRef<HTMLFormElement>(null);
+  const reviewRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const duplicateRef = useRef<HTMLElementTagNameMap["s-modal"]>(null);
 
   const listing: Listing | null =
     gen.data?.intent === "generate" && clearedGen !== gen.data ? gen.data.listing : null;
@@ -134,14 +137,18 @@ export default function SnapToShop() {
   const generating = gen.state !== "idle";
   const creating = make.state !== "idle";
   const created = make.data?.intent === "create" && clearedMake !== make.data ? make.data.product : null;
+  // Photo and listing errors show at the top; product errors show next to the Create button.
   const error =
     photoError ||
     (gen.data?.intent === "error" && !generating && clearedGen !== gen.data && gen.data.error) ||
-    (make.data?.intent === "error" && !creating && clearedMake !== make.data && make.data.error) ||
     "";
+  const createError =
+    (make.data?.intent === "error" && !creating && clearedMake !== make.data && make.data.error) || "";
 
   useEffect(() => {
-    if (created) app.toast.show("Product created");
+    if (!created) return;
+    app.toast.show(`${created.title} created`);
+    successRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [created, app]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -175,13 +182,28 @@ export default function SnapToShop() {
     generate(small);
   };
 
-  const create = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!image) return;
-    const fd = new FormData(e.currentTarget);
+  const submitCreate = () => {
+    if (!image || !reviewRef.current) return;
+    const fd = new FormData(reviewRef.current);
     fd.set("intent", "create");
     fd.set("image", image);
     make.submit(fd, { method: "POST", encType: "multipart/form-data" });
+  };
+
+  const create = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (creating) return;
+    // This photo already became a product: confirm before adding a duplicate.
+    if (created) {
+      duplicateRef.current?.showOverlay();
+      return;
+    }
+    submitCreate();
+  };
+
+  const confirmDuplicate = () => {
+    duplicateRef.current?.hideOverlay();
+    submitCreate();
   };
 
   const startOver = () => {
@@ -215,34 +237,6 @@ export default function SnapToShop() {
         <s-banner tone="info" heading="Writing your listing">
           Reading your photo and drafting the title, description, options, price and SEO. This usually takes 20 to
           40 seconds.
-        </s-banner>
-      )}
-
-      {created && (
-        <s-banner tone="success" heading={`${created.title} was added to your store`}>
-          <s-stack direction="block" gap="small-200">
-            <s-paragraph>
-              {created.published
-                ? "It’s live on your Online Store and ready to sell with Shopify checkout."
-                : "It was saved as a draft. Publish it to a sales channel when you’re ready."}
-            </s-paragraph>
-            <s-stack direction="inline" gap="base">
-              <s-button
-                variant="primary"
-                onClick={() => app.intents.invoke?.("edit:shopify/Product", { value: created.id })}
-              >
-                Open in Products
-              </s-button>
-              {created.published && (
-                <s-button href={storefrontUrl} target="_blank">
-                  View in Online Store
-                </s-button>
-              )}
-              <s-button variant="tertiary" onClick={startOver}>
-                Add another product
-              </s-button>
-            </s-stack>
-          </s-stack>
         </s-banner>
       )}
 
@@ -308,7 +302,7 @@ export default function SnapToShop() {
       </s-section>
 
       {listing && (
-        <form key={formKey} onSubmit={create}>
+        <form key={formKey} ref={reviewRef} onSubmit={create}>
           <s-section heading="Review listing">
             <s-stack direction="block" gap="base">
               <s-banner tone="info">
@@ -361,12 +355,55 @@ export default function SnapToShop() {
 
           <s-section heading="Add to your store">
             <s-stack direction="block" gap="base">
+              {/* Shown where the merchant clicked, so the result is never off-screen. */}
+              <div ref={successRef}>
+                {created && (
+                  <s-banner tone="success" heading={`${created.title} was added to your store`}>
+                    <s-stack direction="block" gap="base">
+                      <s-paragraph>
+                        {created.published
+                          ? "It’s live on your Online Store and ready to sell with Shopify checkout."
+                          : "It was saved as a draft. Publish it to a sales channel when you’re ready."}
+                      </s-paragraph>
+                      <s-stack direction="inline" gap="base">
+                        <s-button
+                          variant="primary"
+                          onClick={() => app.intents.invoke?.("edit:shopify/Product", { value: created.id })}
+                        >
+                          Open in Products
+                        </s-button>
+                        {created.published && (
+                          <s-button href={storefrontUrl} target="_blank">
+                            View in Online Store
+                          </s-button>
+                        )}
+                        <s-button icon="camera" onClick={startOver}>
+                          Add another product
+                        </s-button>
+                      </s-stack>
+                    </s-stack>
+                  </s-banner>
+                )}
+              </div>
+
+              {createError && (
+                <s-banner tone="critical" heading="The product wasn’t created">
+                  {createError}
+                </s-banner>
+              )}
+
               <s-select name="status" label="Status">
                 <s-option value="ACTIVE">Active — publish to the Online Store</s-option>
                 <s-option value="DRAFT">Draft — save without publishing</s-option>
               </s-select>
               <s-stack direction="inline">
-                <s-button variant="primary" type="submit" disabled={on(creating)} loading={on(creating)}>
+                {/* After a product is created this becomes secondary, and clicking it asks before duplicating. */}
+                <s-button
+                  variant={created ? "secondary" : "primary"}
+                  type="submit"
+                  disabled={on(creating)}
+                  loading={on(creating)}
+                >
                   Create product
                 </s-button>
               </s-stack>
@@ -374,6 +411,31 @@ export default function SnapToShop() {
           </s-section>
         </form>
       )}
+
+      <s-modal ref={duplicateRef} id="duplicate-product" heading="This product is already in your store">
+        <s-stack direction="block" gap="base">
+          <s-paragraph>
+            You already created {created ? <s-text type="strong">{created.title}</s-text> : "this product"} from this
+            photo. Creating it again adds a second, duplicate product to your store.
+          </s-paragraph>
+          <s-paragraph>To change the product you created, edit it in Products instead.</s-paragraph>
+        </s-stack>
+        <s-button slot="primary-action" variant="primary" tone="critical" onClick={confirmDuplicate}>
+          Create duplicate
+        </s-button>
+        <s-button
+          slot="secondary-actions"
+          onClick={() => {
+            duplicateRef.current?.hideOverlay();
+            if (created) app.intents.invoke?.("edit:shopify/Product", { value: created.id });
+          }}
+        >
+          Edit existing product
+        </s-button>
+        <s-button slot="secondary-actions" commandFor="duplicate-product" command="--hide">
+          Cancel
+        </s-button>
+      </s-modal>
 
       <s-section slot="aside" heading="How it works">
         <s-ordered-list>
