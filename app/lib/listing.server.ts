@@ -57,7 +57,9 @@ const LISTING_JSON_SCHEMA = {
   },
 } as const;
 
-const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+// Claude Haiku 5.5: the lowest-cost model; handles photo input and structured JSON output.
+// Override with CLAUDE_MODEL (e.g. claude-sonnet-5-5) if listing quality needs a step up.
+const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
 const client = new Anthropic({ timeout: 100_000, maxRetries: 2 });
 
 export class ListingError extends Error {}
@@ -104,11 +106,10 @@ Rules:
 - tags: 3 to 8 lowercase store tags. seoTitle max 60 characters, seoDescription max 155.
 - If the image shows no sellable product, set isProduct false, explain in reason, and leave the other fields empty.`;
 
-  const response = await client.beta.messages.create({
+  // Haiku 5.5 has no server-side refusal fallback; a refusal is handled below.
+  const response = await client.messages.create({
     model: MODEL,
     max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     output_config: {
       effort: "medium",
       format: { type: "json_schema", schema: LISTING_JSON_SCHEMA },
@@ -125,7 +126,7 @@ Rules:
   });
 
   if (response.stop_reason === "refusal") {
-    throw new ListingError("Claude couldn't write a listing for this photo. Try a different product photo.");
+    throw new ListingError("We couldn't write a listing for this photo. Try a different product photo.");
   }
   if (response.stop_reason === "max_tokens") {
     throw new ListingError("The listing came back incomplete. Please try again.");
