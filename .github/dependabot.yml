@@ -53,6 +53,13 @@ updates:
       - dependency-name: '@react-router/serve'
         versions: ['>7.18.2']
 
+      # Stay on Prisma 6: @shopify/shopify-app-session-storage-prisma@11
+      # requires @prisma/client ^6. Remove once that package supports Prisma 7.
+      - dependency-name: 'prisma'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/client'
+        update-types: ['version-update:semver-major']
+
     groups:
 
       # Group together PRs of dependant packages
