@@ -1,6 +1,19 @@
 # This file stores configurations for your Shopify app.
-client_id = ""
+client_id = "a69ebb5291881596766fff2a56fdf91b"
 name = "Snap to Shop"
+application_url = "https://snap-to-shop.wbify.com"
+embedded = true
+
+[build]
+# Keep the production URL; don't overwrite it with a tunnel URL during `shopify app dev`.
+automatically_update_urls_on_dev = false
+
+[auth]
+redirect_urls = [
+  "https://snap-to-shop.wbify.com/auth/callback",
+  "https://snap-to-shop.wbify.com/auth/shopify/callback",
+  "https://snap-to-shop.wbify.com/api/auth/callback"
+]
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
