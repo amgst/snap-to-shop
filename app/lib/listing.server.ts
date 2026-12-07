@@ -60,6 +60,14 @@ const LISTING_JSON_SCHEMA = {
 // Claude Haiku 5.5: the lowest-cost model; handles photo input and structured JSON output.
 // Override with CLAUDE_MODEL (e.g. claude-sonnet-5-5) if listing quality needs a step up.
 const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+
+/** Display name of the model in use, e.g. "claude-haiku-5-5" → "Claude Haiku 5.5". */
+export function modelName() {
+  const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?$/.exec(MODEL);
+  if (!m) return MODEL;
+  const family = m[1][0].toUpperCase() + m[1].slice(1);
+  return `Claude ${family} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
+}
 const client = new Anthropic({ timeout: 100_000, maxRetries: 2 });
 
 export class ListingError extends Error {}

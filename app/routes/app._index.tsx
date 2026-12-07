@@ -4,7 +4,7 @@ import { useFetcher, useLoaderData } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
-import { ListingError, writeListing, type Listing } from "../lib/listing.server";
+import { ListingError, modelName, writeListing, type Listing } from "../lib/listing.server";
 import { createProduct, shopInfo } from "../lib/product.server";
 
 // Vercel accepts request bodies up to 4.5 MB; photos are shrunk in the browser well below this.
@@ -16,7 +16,7 @@ export const config = { maxDuration: 120 };
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.admin(request);
-  return shopInfo(admin);
+  return { ...(await shopInfo(admin)), aiModel: modelName() };
 };
 
 type ActionResult =
@@ -289,7 +289,8 @@ export default function SnapToShop() {
           <s-section heading="Review listing">
             <s-stack direction="block" gap="base">
               <s-banner tone="info">
-                This listing was written by AI. Check the details and price before you publish.
+                This listing was written by {shop.aiModel}, an AI model from Anthropic. Check the details and price
+                before you publish.
               </s-banner>
               <s-text-field name="title" label="Title" defaultValue={listing.title} required />
               <s-text-field name="tagline" label="Tagline" defaultValue={listing.tagline} />
@@ -427,6 +428,12 @@ export default function SnapToShop() {
           <s-list-item>Review and edit every field.</s-list-item>
           <s-list-item>Create the product as a draft or publish it to your Online Store.</s-list-item>
         </s-ordered-list>
+        <s-box paddingBlockStart="base">
+          <s-stack direction="inline" gap="small-200" alignItems="center">
+            <s-text color="subdued">AI model</s-text>
+            <s-badge icon="wand">{shop.aiModel}</s-badge>
+          </s-stack>
+        </s-box>
       </s-section>
       <s-section slot="aside" heading="Tips for good photos">
         <s-unordered-list>
