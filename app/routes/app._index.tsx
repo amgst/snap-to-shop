@@ -145,13 +145,15 @@ export default function SnapToShop() {
     setImage(small);
     setPreview(URL.createObjectURL(small));
     setCleared(gen.data);
+    // Start writing straight away; notes added afterwards are used by "Rewrite listing".
+    generate(small);
   };
 
-  const generate = () => {
-    if (!image || !setupRef.current) return;
+  const generate = (photo: File | null = image) => {
+    if (!photo || !setupRef.current) return;
     const fd = new FormData(setupRef.current);
     fd.set("intent", "generate");
-    fd.set("image", image);
+    fd.set("image", photo);
     fd.set("currency", shop.currencyCode);
     gen.submit(fd, { method: "POST", encType: "multipart/form-data" });
   };
@@ -249,7 +251,9 @@ export default function SnapToShop() {
                 <s-text-field name="notes" label="Notes for Claude (optional)"
                   placeholder="e.g. handmade, 100% cotton, brand Lumo, comes in S–XL" />
                 <s-money-field name="price" label={`Price in ${shop.currencyCode} (leave blank and Claude suggests one)`} />
-                <s-button variant="primary" type="submit" disabled={!image || generating} loading={generating}>
+                {/* React 18 writes `false` as the attribute "false", which web components read as on: pass undefined instead. */}
+                <s-button variant="primary" type="submit" disabled={!image || generating || undefined}
+                  loading={generating || undefined}>
                   {generating ? "Writing your listing…" : listing ? "Rewrite listing" : "Write listing"}
                 </s-button>
               </s-stack>
@@ -295,7 +299,7 @@ export default function SnapToShop() {
                 <s-option value="ACTIVE">Active — publish to Online Store with a Buy button</s-option>
                 <s-option value="DRAFT">Draft — save without publishing</s-option>
               </s-select>
-              <s-button variant="primary" type="submit" disabled={creating} loading={creating}>
+              <s-button variant="primary" type="submit" disabled={creating || undefined} loading={creating || undefined}>
                 Create product
               </s-button>
             </s-stack>
