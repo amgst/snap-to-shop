@@ -15,6 +15,11 @@ if (
   delete process.env.HOST;
 }
 
+// Tolerate a bare domain (e.g. "my-app.vercel.app") by assuming https.
+if (process.env.SHOPIFY_APP_URL && !/^https?:\/\//.test(process.env.SHOPIFY_APP_URL)) {
+  process.env.SHOPIFY_APP_URL = `https://${process.env.SHOPIFY_APP_URL}`;
+}
+
 const host = new URL(process.env.SHOPIFY_APP_URL || "http://localhost")
   .hostname;
 
